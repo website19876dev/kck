@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>SISTEM PELACAKAN AKTIF</title>
+    <style>
+        body { background-color: #000; color: #0f0; font-family: 'Courier New', monospace; padding: 20px; overflow-x: hidden; }
+        .danger { color: #ff0000; font-weight: bold; animation: shake 0.1s infinite; }
+        @keyframes shake { 0% { transform: translate(1px, 1px); } 10% { transform: translate(-1px, -2px); } 100% { transform: translate(1px, -1px); } }
+        #console { border: 1px solid #0f0; padding: 20px; min-height: 400px; background: rgba(0, 10, 0, 0.9); }
+        .header { border-bottom: 1px solid #0f0; margin-bottom: 15px; padding-bottom: 5px; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div id="console">
+    <div class="header">--- [ INTERNAL SERVER ACCESS: EXPLOIT_V4 ] ---</div>
+    <div id="log"></div>
+</div>
+
+<script>
+    const log = document.getElementById('log');
+
+    // FUNGSI DETEKSI PERANGKAT LEBIH DETAIL
+    function getDeviceDetail() {
+        const ua = navigator.userAgent;
+        let platform = navigator.platform;
+        
+        if (ua.includes("ThinkPad") || ua.includes("Lenovo")) return "LENOVO THINKPAD SERIES (VINTAGE/PRO)";
+        if (ua.includes("Windows")) return "WINDOWS PC / LAPTOP (PRO)";
+        if (ua.includes("iPhone")) return "APPLE iPHONE (IOS)";
+        if (ua.includes("Android")) return "MOBILE ANDROID DEVICE";
+        return "UNKNOWN HIGH-END DEVICE";
+    }
+
+    async function writeLine(text, delay = 800, isDanger = false) {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                const div = document.createElement('div');
+                if (isDanger) div.className = 'danger';
+                div.innerHTML = text;
+                log.appendChild(div);
+                window.scrollTo(0, document.body.scrollHeight);
+                resolve();
+            }, delay);
+        });
+    }
+
+    async function runPrank() {
+        await writeLine("> Menginisialisasi Protokol...");
+        await writeLine("> Mencari node terdekat di <b style='color:white'>Jawa Tengah</b>...", 1200);
+        
+        // Deteksi Perangkat
+        const device = getDeviceDetail();
+        await writeLine(`> PERANGKAT TERDETEKSI: <b style='color:yellow'>${device}</b>`, 1500);
+
+        try {
+            const res = await fetch('https://ipapi.co/json/');
+            const data = await res.json();
+
+            await writeLine(`> IP PUBLIK: ${data.ip}`, 800);
+            
+            // PAKSA LOKASI KE KARANGANYAR (Kombinasi data asli & manual)
+            await writeLine(`> LOKASI GPS: <b style='color:red'>Karanganyar, Jawa Tengah</b>`, 1000);
+            await writeLine(`> ISP TERDETEKSI: ${data.org}`, 800);
+            
+            await writeLine("--- MENGUNDUH DATA PRIBADI (31%...) ---", 1200);
+            await writeLine("--- MENGUNDUH DATA PRIBADI (68%...) ---", 1000);
+            await writeLine("--- MENGUNDUH DATA PRIBADI (100%...) ---", 800);
+            
+            await writeLine("<br><div class='danger' style='font-size:1.5em; text-align:center;'>PERINGATAN: DATA KARANGANYAR TEREKSPOR!</div>", 2000, true);
+            await writeLine("<div style='text-align:center;'>Lokasi Anda telah dikirim ke unit penjemputan.</div>", 500);
+
+        } catch (e) {
+            await writeLine("> Gagal menyambung ke server...", 500);
+        }
+    }
+
+    runPrank();
+</script>
+
+</body>
+</html>
